@@ -5,17 +5,35 @@ import BackToTop from '@/components/ui/BackToTop.vue'
 import RichText from '@/components/ui/RichText.vue'
 import { juegosFavoritos, perfil } from '@/data/perfil'
 import imgCounterStrike from '@/assets/img/juego-counter-strike.png'
+import imgAlbion from '@/assets/img/juego-albion.png'
+import imgMinecraft from '@/assets/img/juego-minecraft.png'
 
-// Íconos de los juegos. Los que están en null se muestran como el
-// recuadro celeste del diseño hasta que agregues la imagen.
-const iconos: Record<string, string | null> = {
-  Minecraft: null,
-  'Albion Online': null,
-  'Counter-Strike': imgCounterStrike,
+// Íconos de los juegos, como en el diseño:
+//  - 'caja'  → imagen sobre el recuadro celeste
+//  - 'libre' → imagen sola
+type Icono = { src: string; estilo: 'caja' | 'libre'; ancho: number; alto: number }
+
+const iconos: Record<string, Icono> = {
+  Minecraft: { src: imgMinecraft, estilo: 'caja', ancho: 123, alto: 135 },
+  'Albion Online': { src: imgAlbion, estilo: 'libre', ancho: 294, alto: 165 },
+  'Counter-Strike': { src: imgCounterStrike, estilo: 'libre', ancho: 167, alto: 167 },
 }
 
-// Si el MP4 todavía no está en public/video/, el fondo queda liso.
+// Si el MP4 no está en public/video/, el fondo queda liso.
 const hayVideo = ref(true)
+
+// "Ve cómo juego" abre el mismo clip con sonido y controles.
+const dialogo = ref<HTMLDialogElement>()
+const reproductor = ref<HTMLVideoElement>()
+
+function abrirVideo() {
+  dialogo.value?.showModal()
+  reproductor.value?.play()
+}
+
+function alCerrar() {
+  reproductor.value?.pause()
+}
 </script>
 
 <template>
@@ -43,20 +61,44 @@ const hayVideo = ref(true)
 
       <ul class="juegos">
         <li v-for="juego in juegosFavoritos" :key="juego" class="juego">
-          <img v-if="iconos[juego]" :src="iconos[juego]!" :alt="`Logo de ${juego}`" class="icono" />
-          <span v-else class="icono icono-vacio" aria-hidden="true" />
+          <span v-if="iconos[juego]?.estilo === 'caja'" class="caja">
+            <img :src="iconos[juego]!.src" :alt="`Logo de ${juego}`" :width="iconos[juego]!.ancho" :height="iconos[juego]!.alto" />
+          </span>
+          <img
+            v-else-if="iconos[juego]"
+            :src="iconos[juego]!.src"
+            :alt="`Logo de ${juego}`"
+            :width="iconos[juego]!.ancho"
+            :height="iconos[juego]!.alto"
+            class="icono"
+          />
           <span class="nombre">{{ juego }}</span>
         </li>
       </ul>
 
       <div class="logros">
         <RichText as="p" class="logro" text="**Top 20** de Argentina" />
-        <span class="icono icono-vacio" aria-hidden="true" />
-        <p class="logro">Ve cómo <a href="#gamer" class="acento subrayado">juego</a></p>
-        <p class="logro"><a href="#gamer" class="acento subrayado">Stats</a> en tiempo real</p>
+        <span class="caja">
+          <img :src="imgMinecraft" alt="Bloque de Minecraft" width="123" height="135" />
+        </span>
+        <p class="logro">
+          Ve cómo
+          <button v-if="hayVideo" type="button" class="enlace acento subrayado" @click="abrirVideo">
+            juego
+          </button>
+          <span v-else>juego</span>
+        </p>
+        <p class="logro"><a :href="perfil.linkStats" target="_blank" rel="noopener" class="acento subrayado">Stats</a> en tiempo real</p>
       </div>
     </div>
     <BackToTop />
+
+    <dialog ref="dialogo" class="dialogo" aria-label="Video de gameplay (sin sonido)" @close="alCerrar" @click.self="dialogo?.close()">
+      <form method="dialog">
+        <button class="cerrar" aria-label="Cerrar video">✕</button>
+      </form>
+      <video ref="reproductor" :src="perfil.videoGameplay" controls playsinline preload="none" />
+    </dialog>
   </section>
 </template>
 
@@ -76,7 +118,7 @@ const hayVideo = ref(true)
 .velo {
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(41, 52, 107, 0.75), rgba(41, 52, 107, 0.55));
+  background: linear-gradient(rgba(41, 52, 107, 0.75), rgba(41, 52, 107, 0.55) 50%, rgba(41, 52, 107, 0.85));
 }
 
 .contenido {
@@ -114,18 +156,25 @@ const hayVideo = ref(true)
 }
 
 .icono {
-  width: 167px;
-  height: 167px;
+  max-width: 100%;
+  height: auto;
   border-radius: 18px;
-  object-fit: cover;
 }
 
-.icono-vacio {
-  display: block;
+/* Recuadro celeste con la imagen encima, como en Figma */
+.caja {
+  display: grid;
+  place-items: center;
   width: 162px;
   height: 152px;
   border-radius: 26px;
   background: var(--color-acento);
+}
+
+.caja img {
+  width: 123px;
+  height: 135px;
+  object-fit: contain;
 }
 
 .logros {
@@ -145,6 +194,49 @@ const hayVideo = ref(true)
 .subrayado {
   text-decoration: underline;
   text-underline-position: from-font;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.enlace:hover {
+  filter: brightness(1.15);
+}
+
+.dialogo {
+  width: min(1100px, 92vw);
+  padding: 0;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-tarjeta);
+  background: #000;
+  overflow: hidden;
+}
+
+.dialogo::backdrop {
+  background: rgba(14, 22, 36, 0.8);
+}
+
+.dialogo video {
+  width: 100%;
+}
+
+.cerrar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--color-texto);
+  font-size: 16px;
 }
 
 @media (max-width: 720px) {

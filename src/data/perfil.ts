@@ -12,6 +12,8 @@ export const perfil = {
   linkMvp: '',
   // Video de fondo de la sección gamer (ver public/video/LEEME.txt)
   videoGameplay: '/video/gameplay.mp4',
+  // Estadísticas en tiempo real (PvPHQ)
+  linkStats: 'https://pvphq.com/player/0c705afd-0051-4c2c-a9ec-acc271291303',
 }
 
 export const heroLaboral = {
