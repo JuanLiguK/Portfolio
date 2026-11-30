@@ -1,0 +1,5 @@
+Poné acá el video de fondo de la sección "Jugador semi profesional" (modo Personal)
+con el nombre: gameplay.mp4
+
+Mientras no exista, la sección se muestra con el fondo liso del diseño.
+Recomendado: 1920x1080 o menos, sin audio, que pese menos de ~10 MB.
