@@ -8,8 +8,7 @@ export const perfil = {
   email: '',
   // TODO: poner tu CV en public/cv.pdf
   cv: '/cv.pdf',
-  // TODO: link oficial de MVP Experience
-  linkMvp: '',
+  linkMvp: 'https://proyectos-tic.ort.edu.ar/mvpexperience2026/',
   // Video de fondo de la sección gamer (ver public/video/LEEME.txt)
   videoGameplay: '/video/gameplay.mp4',
   // Estadísticas en tiempo real (PvPHQ)
